@@ -100,6 +100,19 @@
   }
   window.urFitPreset = text => opts.fit === false ? { text, notes: [] } : urFitPreset(text);
 
+  /* ---------- the tuner: say how to fix "no memory" (alpha 13.1's tuNoMem only says it happened) ----------
+   * The tuner needs ~7 KB in one piece from the memory the preset's delays and reverbs use. Measured on a Tank-G v2 (M5.96): a preset
+   * with a delay, a Shimmer, a Cloud and a Pitch Pro left 5.5 KB and the tuner stayed silent; with Bluetooth music's memory given to
+   * the effects (+21 KB) every preset left >= 10 KB and the tuner always started. */
+  if (typeof tuNoMem === "function" && typeof TU_NOMEM === "string") {
+    const tuNoMem0 = tuNoMem;
+    tuNoMem = on => {
+      tuNoMem0(on);
+      const st = document.getElementById("tuStat");
+      if (on && st && !(S.btm && S.btm.fboot)) st.textContent = tr(TU_NOMEM) + " " + tr("To fix it for every preset: Settings › Connections › Bluetooth music › tick \"Give its memory to effects\", then switch the pedal off and on.");
+    };
+  }
+
   /* ---------- the button and the panel ---------- */
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "aiBtn"; btn.id = "aiBtn"; btn.title = tr("Describe a tone and let AI build it"); btn.setAttribute("aria-haspopup", "dialog");
